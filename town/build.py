@@ -179,9 +179,10 @@ LOGO_COLORS = {"d": "#141c2b", "e": "#fffaf0", "g": "#f0e6d2", "h": "#c9c2b8", "
 PIECE = ["...##...", "..#WW#..", ".#W#WW#.", "#WWWWW#.", "#WW#WW#.", ".##WWW#.", "..#WWWW#", "..######"]
 PAWN = ["..###..", ".#PP#..", ".#PPP#.", ".#PPP#.", "..#P#..", ".#PPP#.", "..#P#..", "..#P#..", ".#PPP#.", "#PPPPP#",
         "#######"]
-CAT = ["..........o...o.", "o.........oo.oo.", "oo..bbbb..ooooo.", ".o.bBBBBb.oeoeo.", ".o.bBggBb.oopoo.",
-       ".oobBBBBboooooo.", "..ooooooooooo...", "..ooooooooooo..."]
-STEPS = ["..oo.oo..oo.oo..", "..o..o...o..o..."], ["...ooo....ooo...", "...o.o....o.o..."]
+# The little Claude Code: o skin, e eyes, j jacket, l lapels, w shirt, t tie.
+CLAUDE = ["..oooooooooooo..", "..oooooooooooo..", "..ooeooooooeoo..", "..ooeooooooeoo..", "..oooooooooooo..",
+          "ojjjjlwttwljjjjo", "ojjjjlwttwljjjjo", "..jjjjlttljjjj..", "..jjjjjttjjjjj..", "...o.o....o.o..."]
+STEPS = "...o......o.....", ".....o......o..."
 
 
 def closed_tour(cols, rows):
@@ -723,18 +724,23 @@ class Street:
 
     def traffic(self):
         c, ink = self.c, "#10131c"
-        # a cat with a backpack going the other way
-        for k, legs in enumerate(STEPS):
-            cat = Layer()
-            cat.sprite(232, 164, CAT + legs, {"o": self.pick("#f0a050", "#d48d48"), "e": "#14192b", "p": "#e0707a",
-                                              "b": "#5c3219", "B": "#93562f", "g": "#d9dce2"}, flip=True)
-            cat.outline("#14192b")
-            self.move("road", cat, f"cat{k}", f"@keyframes cat{k}{{0%,49.9%{{opacity:{1 - k}}}50%,100%{{opacity:{k}}}}}"
-                      f".cat{k}{{opacity:{1 - k};animation:cat{k} .5s steps(1) infinite}}")
+        # Claude Code in a suit, walking the other way
+        suit = {"o": "#d77757", "e": "#14192b", "j": self.pick("#2f4278", "#34487f"), "l": self.pick("#4d63a3", "#5a70b0"),
+                "w": "#ffffff", "t": "#c8322d"}
+        for k, feet in enumerate(STEPS):
+            claude = Layer()
+            claude.sprite(232, 163, CLAUDE + [feet], suit)
+            claude.outline("#14192b")
+            self.move("road", claude, f"step{k}", f"@keyframes step{k}{{0%,49.9%{{opacity:{1 - k}}}50%,100%{{opacity:{k}}}}}"
+                      f".step{k}{{opacity:{1 - k};animation:step{k} .5s steps(1) infinite}}")
+        blink = Layer()
+        blink.dot(236, 165, suit["o"]), blink.dot(243, 165, suit["o"])
+        self.move("road", blink, "blink", "@keyframes blink{0%,95%{opacity:0}96%,99%{opacity:1}100%{opacity:0}}"
+                  ".blink{opacity:0;animation:blink 4s steps(1) infinite}")
         self.css["road"].append("@keyframes walk{from{transform:translateX(90px)}to{transform:translateX(-250px)}}"
                                 ".walk{animation:walk 48s steps(340) infinite}")
-        cats = "".join(self.moving["road"][-2:])
-        self.moving["road"][-2:] = [f'<g class="walk">{cats}</g>']
+        walker = "".join(self.moving["road"][-3:])
+        self.moving["road"][-3:] = [f'<g class="walk">{walker}</g>']
         # a truck with the last weeks of GitHub activity, in GitHub's own colours
         w = WEEKS * 3 + 3
         t, x, y = Layer(), (W - w - 20) // 2, 169
@@ -771,7 +777,7 @@ class Street:
             "cinema": (80, SKY, 80, CUT - SKY, "Movie Recommendation"),
             "chess": (160, SKY, 80, CUT - SKY, "White Knight"),
             "backpack": (240, SKY, 80, CUT - SKY, "Backpack Mod"),
-            "road": (0, CUT, W, H - CUT, "A truck carrying my latest GitHub activity and a cat with a backpack"),
+            "road": (0, CUT, W, H - CUT, "A truck carrying my latest GitHub activity and a little Claude Code in a suit"),
         }
         folder.mkdir(parents=True, exist_ok=True)
         for name in names:
