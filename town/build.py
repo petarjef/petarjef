@@ -20,7 +20,7 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).parent
-WEEKS = 20  # how much activity fits on the truck
+WEEKS = 26  # how much activity fits on the truck
 LEVELS = ["NONE", "FIRST_QUARTILE", "SECOND_QUARTILE", "THIRD_QUARTILE", "FOURTH_QUARTILE"]
 W, H = 320, 204
 TOP, SKY, GROUND, CUT = -9, 50, 160, 162  # top, end of the sky strip, foot of the houses, start of the road strip
@@ -736,11 +736,11 @@ class Street:
         cats = "".join(self.moving["road"][-2:])
         self.moving["road"][-2:] = [f'<g class="walk">{cats}</g>']
         # a truck with the last weeks of GitHub activity, in GitHub's own colours
-        t, x, y = Layer(), 110, 169
+        w = WEEKS * 3 + 3
+        t, x, y = Layer(), (W - w - 20) // 2, 169
         side, edge = self.pick(("#ffffff", "#8b949e"), ("#0d1117", "#30363d"))
         greens = self.pick(["#ebedf0", "#9be9a8", "#40c463", "#30a14e", "#216e39"],
                            ["#1b222b", "#0e4429", "#006d32", "#26a641", "#39d353"])
-        w = WEEKS * 3 + 3
         t.rect(x, y, w, 24, edge), t.rect(x + 1, y + 1, w - 2, 22, side)
         for i, week in enumerate(self.weeks[-WEEKS:]):
             for day in week["contributionDays"]:
@@ -750,15 +750,16 @@ class Street:
         t.rect(cab, y + 7, 12, 17, red), t.rect(cab + 12, y + 14, 6, 10, red), t.rect(cab, y + 20, 18, 4, deep)
         t.rect(cab + 5, y + 9, 7, 6, self.pick("#cfe6ef", "#ffe6ad")), t.rect(cab + 3, y + 9, 1, 11, deep)
         t.rect(cab + 17, y + 17, 1, 3, "#fff2b0"), t.rect(x, y + 20, 1, 3, "#ff5a4a")
-        for wx in (x + 5, x + 13, x + w - 9, cab + 9):
+        for wx in (x + 5, x + 12, x + 19, x + w - 9, cab + 9):
             t.sprite(wx, y + 23, [".kkkk.", "kkkkkk", "kkggkk", "kkggkk", "kkkkkk", ".kkkk."], {"k": ink, "g": "#8f95a3"})
         if self.night:
             road = c("#4a4e5c")
             for i in range(30):
                 for j in range(-(i // 7), i // 6 + 2):
                     t.dot(cab + 18 + i, y + 18 + j + i // 8, mix(road, "#ffe6ad", .42 if i < 10 else .26 if i < 20 else .13))
-        self.move("road", t, "truck", "@keyframes truck{from{transform:translateX(-225px)}to{transform:translateX(215px)}}"
-                  ".truck{animation:truck 22s steps(440) infinite}")
+        start, end = -(x + w + 50), W - x + 5  # from just off the left edge to just off the right one
+        self.move("road", t, "truck", f"@keyframes truck{{from{{transform:translateX({start}px)}}to{{transform:translateX({end}px)}}}}"
+                  f".truck{{animation:truck {(end - start) / 20:.1f}s steps({end - start}) infinite}}")
 
 
     # -- output

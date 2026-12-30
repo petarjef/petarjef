@@ -18,7 +18,7 @@ So far I own a hotel, a cinema, a chess club and a backpack shop. Not bad for a 
 
 - If your GitHub theme is dark, it's night on the street. If it's light, it's day.
 - The stars next to my name make a normal distribution. During the day it's birds.
-- The truck carries my real GitHub activity from the last 20 weeks. It gets a new load every few hours.
+- The truck carries my real GitHub activity from the last half year. It gets a new load every few hours.
 - The knight on the chess club visits all 30 squares without repeating one, then starts again.
 - The window of the backpack shop shows the real recipe from the mod.
 - The whole picture comes from [one Python script](town/build.py).
