@@ -4,9 +4,9 @@ href="https://petarjef.github.io/movie-recommendation/"><picture><source media="
 href="https://petarjef.github.io/white-knight/"><picture><source media="(prefers-color-scheme: dark)" srcset="town/night/chess.svg"><img src="town/day/chess.svg" width="25%" align="top" alt="White Knight: a chess club with a knight jumping across its front"></picture></a><a
 href="https://github.com/petarjef/backpackmod"><picture><source media="(prefers-color-scheme: dark)" srcset="town/night/backpack.svg"><img src="town/day/backpack.svg" width="25%" align="top" alt="Backpack Mod: a block-built shop with a backpack floating over the roof"></picture></a><picture><source media="(prefers-color-scheme: dark)" srcset="town/night/road.svg"><img src="town/day/road.svg" width="100%" align="top" alt="A truck full of commits and a cat with a backpack pass by"></picture></p>
 
-Hi, I'm Petar, an AI developer and statistician. I'm studying [Applied Statistics and Quantitative Analysis](https://www.ekof.bg.ac.rs/studies/undergraduate/study-programmes/applied-statistics-and-quantitative-analysis/?lang=en) at the Faculty of Economics in Belgrade.
+Hi, I'm Petar, a 4th year economics student. I study [Applied Statistics and Quantitative Analysis](https://www.ekof.bg.ac.rs/studies/undergraduate/study-programmes/applied-statistics-and-quantitative-analysis/?lang=en) at the Faculty of Economics in Belgrade, and I use AI to make tools, mods and stuff like that.
 
-The buildings up there are things I made:
+The buildings up there are some of the things I made:
 
 - [Python Hotel](https://petarjef.github.io/pyhotel/) is a game for learning Python. You climb 16 floors by solving quizzes and writing code. ([code](https://github.com/petarjef/pyhotel))
 - [Movie Recommendation](https://petarjef.github.io/movie-recommendation/) finds movies similar to one you like. It knows 9,890 of them, and it can use your Letterboxd ratings too. ([code](https://github.com/petarjef/movie-recommendation))
