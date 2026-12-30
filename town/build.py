@@ -279,9 +279,10 @@ class Street:
             for i in range(14):
                 comet.dot(250 + i * 2, 22 - i, mix("#ffffff", "#121a33", i / 15))
                 comet.dot(251 + i * 2, 22 - i, mix("#ffffff", "#121a33", i / 15))
-            self.move("sky", comet, "comet", "@keyframes comet{0%{opacity:0;transform:translate(54px,-27px)}"
-                      "1%{opacity:1}5%{opacity:1}7%,100%{opacity:0;transform:translate(-30px,15px)}}"
-                      ".comet{opacity:0;animation:comet 13s linear infinite}")
+            # 21 beats of 4 x 2 px, so it stays on the pixel grid; the fade keeps the same beat
+            self.move("sky", comet, "comet", "@keyframes comet{0%{transform:translate(54px,-27px)}"
+                      "7%,100%{transform:translate(-30px,15px)}}@keyframes trail{0%,7%,100%{opacity:0}1%,5%{opacity:1}}"
+                      ".comet{opacity:0;animation:comet 13s steps(21) infinite,trail 13s steps(3) infinite}")
         else:
             for i, (x, y, w, s) in enumerate(((252, 0, 40, 75), (272, 29, 24, 50))):
                 cloud = Layer()
@@ -584,7 +585,7 @@ class Street:
             mark = Layer()
             mark.rect(x0 + x * s, y0 + y * s, s, s, "#1baca6")
             self.move("chess", mark, "mark", f"@keyframes mark{{0%{{opacity:.95}}5%{{opacity:.6}}10%,100%{{opacity:0}}}}"
-                      f".mark{{opacity:0;animation:mark {n}s linear infinite}}" if i == 0 else "",
+                      f".mark{{opacity:0;animation:mark {n}s steps(16) infinite}}" if i == 0 else "",
                       f"animation-delay:{(i - n) % -n}s")
         stops = ""
         for i, (x, y) in enumerate(tour + tour[:1]):
@@ -593,7 +594,7 @@ class Street:
                 f"{i / n * 100:.2f}%,{(i + .65) / n * 100:.2f}%{{{at}}}"
         piece = Layer()
         piece.sprite(x0 + 6 * s - 1, y0 + 7 * s - 2, PIECE, {"#": "#141c2b", "W": "#fffaf0"})
-        self.move("chess", piece, "piece", f"@keyframes piece{{{stops}}}.piece{{animation:piece {n}s linear infinite}}")
+        self.move("chess", piece, "piece", f"@keyframes piece{{{stops}}}.piece{{animation:piece {n}s steps(10) infinite}}")
         # sign and door
         b.rect(170, 143, 60, 7, ink)
         sign = "WHITE KNIGHT"
@@ -736,7 +737,7 @@ class Street:
             self.move("road", claude, f"step{k}", f"@keyframes step{k}{{0%,49.9%{{opacity:{1 - k}}}50%,100%{{opacity:{k}}}}}"
                       f".step{k}{{opacity:{1 - k};animation:step{k} .5s steps(1) infinite}}")
         self.css["road"].append("@keyframes walk{from{transform:translateX(90px)}to{transform:translateX(-250px)}}"
-                                ".walk{animation:walk 48s steps(340) infinite}")
+                                ".walk{animation:walk 51s steps(340) infinite}")
         walker = "".join(self.moving["road"][-2:])
         self.moving["road"][-2:] = [f'<g class="walk">{walker}</g>']
         # a truck with the last weeks of GitHub activity, in GitHub's own colours
