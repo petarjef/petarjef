@@ -179,9 +179,10 @@ LOGO_COLORS = {"d": "#141c2b", "e": "#fffaf0", "g": "#f0e6d2", "h": "#c9c2b8", "
 PIECE = ["...##...", "..#WW#..", ".#W#WW#.", "#WWWWW#.", "#WW#WW#.", ".##WWW#.", "..#WWWW#", "..######"]
 PAWN = ["..###..", ".#PP#..", ".#PPP#.", ".#PPP#.", "..#P#..", ".#PPP#.", "..#P#..", "..#P#..", ".#PPP#.", "#PPPPP#",
         "#######"]
-# The little Claude Code: o skin, e eyes, j jacket, l lapels, w shirt, t tie.
-CLAUDE = ["..oooooooooooo..", "..oooooooooooo..", "..ooeooooooeoo..", "..ooeooooooeoo..", "..oooooooooooo..",
-          "ojjjjlwttwljjjjo", "ojjjjlwttwljjjjo", "..jjjjlttljjjj..", "..jjjjjttjjjjj..", "...o.o....o.o..."]
+# The little Claude Code: o skin, k glasses, g lens, G glint, e eyes, j jacket, l lapels, w shirt, t tie.
+GLASSES = ["..oooooooooooo..", "..okkkooookkko..", "..kgegkkkkgegk..", "..okkkooookkko..", "..oooooooooooo.."]
+SHADES = ["..oooooooooooo..", "..oooooooooooo..", "..kkGkkkkkGkkk..", "..okkkkookkkko..", "..oooooooooooo.."]
+SUIT = ["ojjjjlwttwljjjjo", "ojjjjlwttwljjjjo", "..jjjjlttljjjj..", "..jjjjjttjjjjj..", "...o.o....o.o..."]
 STEPS = "...o......o.....", ".....o......o..."
 
 
@@ -724,17 +725,18 @@ class Street:
 
     def traffic(self):
         c, ink = self.c, "#10131c"
-        # Claude Code in a suit, walking the other way
-        suit = {"o": "#d77757", "e": "#14192b", "j": self.pick("#2f4278", "#34487f"), "l": self.pick("#4d63a3", "#5a70b0"),
-                "w": "#ffffff", "t": "#c8322d"}
+        # Claude Code in a black suit, walking the other way: glasses at night, shades in the sun
+        colors = {"o": "#d77757", "e": "#14192b", "k": "#14161f", "g": "#eaf4fa", "G": "#6f84aa", "j": "#262831", "l": "#454956",
+                  "w": "#ffffff", "t": "#c8322d"}
         for k, feet in enumerate(STEPS):
             claude = Layer()
-            claude.sprite(232, 163, CLAUDE + [feet], suit)
-            claude.outline("#14192b")
+            claude.sprite(232, 163, self.pick(SHADES, GLASSES) + SUIT + [feet], colors)
+            claude.outline("#0b0d14")
             self.move("road", claude, f"step{k}", f"@keyframes step{k}{{0%,49.9%{{opacity:{1 - k}}}50%,100%{{opacity:{k}}}}}"
                       f".step{k}{{opacity:{1 - k};animation:step{k} .5s steps(1) infinite}}")
         blink = Layer()
-        blink.dot(236, 165, suit["o"]), blink.dot(243, 165, suit["o"])
+        if self.night:
+            blink.rect(235, 165, 3, 1, colors["o"]), blink.rect(242, 165, 3, 1, colors["o"])
         self.move("road", blink, "blink", "@keyframes blink{0%,95%{opacity:0}96%,99%{opacity:1}100%{opacity:0}}"
                   ".blink{opacity:0;animation:blink 4s steps(1) infinite}")
         self.css["road"].append("@keyframes walk{from{transform:translateX(90px)}to{transform:translateX(-250px)}}"
@@ -777,7 +779,7 @@ class Street:
             "cinema": (80, SKY, 80, CUT - SKY, "Movie Recommendation"),
             "chess": (160, SKY, 80, CUT - SKY, "White Knight"),
             "backpack": (240, SKY, 80, CUT - SKY, "Backpack Mod"),
-            "road": (0, CUT, W, H - CUT, "A truck carrying my latest GitHub activity and a little Claude Code in a suit"),
+            "road": (0, CUT, W, H - CUT, "A truck carrying my latest GitHub activity and a little Claude Code in a black suit and glasses"),
         }
         folder.mkdir(parents=True, exist_ok=True)
         for name in names:
