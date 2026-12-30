@@ -554,56 +554,58 @@ class Street:
         b, c = self.base, self.c
         ink, stone, shade, light = c("#241a14"), c("#d6c19a"), c("#b59a6e"), c("#efe0bf")
         # tower with battlements
-        b.rect(169, 93, 62, 67, ink)
-        b.rect(170, 94, 60, 66, stone)
+        b.rect(169, 91, 62, 69, ink)
+        b.rect(170, 92, 60, 68, stone)
         for x in range(170, 230, 9):
-            b.rect(x - 1, 87, 8, 8, ink)
-            b.rect(x, 88, 6, 7, stone)
-            b.rect(x, 88, 6, 1, light)
-        b.rect(170, 94, 60, 1, shade)
+            b.rect(x - 1, 85, 8, 8, ink)
+            b.rect(x, 86, 6, 7, stone)
+            b.rect(x, 86, 6, 1, light)
+        b.rect(170, 92, 60, 1, shade)
         for y in range(98, 158, 6):
             b.rect(170, y, 4, 1, shade), b.rect(226, y + 3, 4, 1, shade)
         # the knight from the logo
-        b.rect(188, 88, 24, 6, ink)
-        b.rect(189, 89, 22, 4, light)
-        b.rect(189, 92, 22, 1, shade)
+        b.rect(188, 86, 24, 6, ink)
+        b.rect(189, 87, 22, 4, light)
+        b.rect(189, 90, 22, 1, shade)
         statue = Layer()
-        statue.sprite(182, 53, LOGO, LOGO_COLORS)
+        statue.sprite(182, 51, LOGO, LOGO_COLORS)
         b.paste(statue)
-        # the front is a 6 x 5 board
-        x0, y0, s = 176, 96, 8
-        b.rect(x0 - 1, y0 - 1, 50, 42, ink)
+        # the front is a real board: a1 is dark and the knight sets off from g1
+        x0, y0, s = 176, 94, 6
+        b.rect(x0 - 1, y0 - 1, 50, 50, ink)
         lit, unlit = self.pick("#f0d9b5", "#f6dc9f"), self.pick("#b58863", "#7d5a43")
-        tour = closed_tour(6, 5)
+        tour = closed_tour(8, 8)
+        g1 = tour.index((6, 7))
+        tour = tour[g1:] + tour[:g1]
         for x, y in tour:
-            b.rect(x0 + x * s, y0 + y * s, s, s, lit if (x + y) % 2 else unlit)
+            b.rect(x0 + x * s, y0 + y * s, s, s, unlit if (x + y) % 2 else lit)
         n = len(tour)
         for i, (x, y) in enumerate(tour):
             mark = Layer()
             mark.rect(x0 + x * s, y0 + y * s, s, s, "#1baca6")
-            self.move("chess", mark, "mark", f"@keyframes mark{{0%{{opacity:.95}}10%{{opacity:.6}}20%,100%{{opacity:0}}}}"
+            self.move("chess", mark, "mark", f"@keyframes mark{{0%{{opacity:.95}}5%{{opacity:.6}}10%,100%{{opacity:0}}}}"
                       f".mark{{opacity:0;animation:mark {n}s linear infinite}}" if i == 0 else "",
                       f"animation-delay:{(i - n) % -n}s")
         stops = ""
         for i, (x, y) in enumerate(tour + tour[:1]):
-            at = f"transform:translate({x * s}px,{y * s}px)"
+            at = f"transform:translate({(x - 6) * s}px,{(y - 7) * s}px)"
             stops += f"{i / n * 100:.2f}%{{{at}}}" if i == n else \
                 f"{i / n * 100:.2f}%,{(i + .65) / n * 100:.2f}%{{{at}}}"
         piece = Layer()
-        piece.sprite(x0, y0, PIECE, {"#": "#141c2b", "W": "#fffaf0"})
+        piece.sprite(x0 + 6 * s - 1, y0 + 7 * s - 2, PIECE, {"#": "#141c2b", "W": "#fffaf0"})
         self.move("chess", piece, "piece", f"@keyframes piece{{{stops}}}.piece{{animation:piece {n}s linear infinite}}")
         # sign and door
-        b.rect(170, 137, 60, 9, ink)
+        b.rect(170, 143, 60, 7, ink)
         sign = "WHITE KNIGHT"
-        b.text(200 - text_width(sign) // 2, 139, sign, self.pick("#fffaf0", "#ffe9b8"))
-        b.rect(192, 147, 16, 13, ink), b.rect(194, 146, 12, 1, ink)
-        b.rect(193, 149, 14, 11, c("#7a4a2a")), b.rect(194, 148, 12, 1, c("#7a4a2a"))
-        b.rect(200, 148, 1, 12, ink)
-        b.dot(198, 154, "#e6c581"), b.dot(202, 154, "#e6c581")
+        b.text(200 - text_width(sign) // 2, 144, sign, self.pick("#fffaf0", "#ffe9b8"))
+        b.rect(192, 150, 16, 10, ink)
+        b.rect(193, 151, 14, 9, c("#7a4a2a"))
+        b.rect(200, 151, 1, 9, ink)
+        b.dot(198, 155, "#e6c581"), b.dot(202, 155, "#e6c581")
         for x in (175, 213):
-            b.rect(x, 148, 12, 9, ink)
-            b.rect(x + 1, 149, 10, 7, self.pick("#8fb8d8", "#ffd98a"))
-            b.rect(x + 6, 149, 1, 7, ink)
+            b.rect(x, 151, 12, 7, ink)
+            b.rect(x + 1, 152, 10, 5, self.pick("#8fb8d8", "#ffd98a"))
+            b.rect(x + 6, 152, 1, 5, ink)
         for x, col in ((184, "#fffaf0"), (209, "#5a4334")):
             b.sprite(x, 151, PAWN, {"#": "#141c2b", "P": c(col) if self.night else col})
 
