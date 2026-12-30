@@ -2,7 +2,7 @@
 href="https://petarjef.github.io/pyhotel/"><picture><source media="(prefers-color-scheme: dark)" srcset="town/night/hotel.svg"><img src="town/day/hotel.svg" width="25%" align="top" alt="Python Hotel: a brick hotel with a python wrapped around it"></picture></a><a
 href="https://petarjef.github.io/movie-recommendation/"><picture><source media="(prefers-color-scheme: dark)" srcset="town/night/cinema.svg"><img src="town/day/cinema.svg" width="25%" align="top" alt="Movie Recommendation: an art deco cinema with a blinking marquee"></picture></a><a
 href="https://petarjef.github.io/white-knight/"><picture><source media="(prefers-color-scheme: dark)" srcset="town/night/chess.svg"><img src="town/day/chess.svg" width="25%" align="top" alt="White Knight: a chess club with a knight jumping across its front"></picture></a><a
-href="https://github.com/petarjef/backpackmod"><picture><source media="(prefers-color-scheme: dark)" srcset="town/night/backpack.svg"><img src="town/day/backpack.svg" width="25%" align="top" alt="Backpack Mod: a block-built shop with a backpack floating over the roof"></picture></a><picture><source media="(prefers-color-scheme: dark)" srcset="town/night/road.svg"><img src="town/day/road.svg" width="100%" align="top" alt="A truck full of commits and a cat with a backpack pass by"></picture></p>
+href="https://github.com/petarjef/backpackmod"><picture><source media="(prefers-color-scheme: dark)" srcset="town/night/backpack.svg"><img src="town/day/backpack.svg" width="25%" align="top" alt="Backpack Mod: a block-built shop with a backpack floating over the roof"></picture></a><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/petarjef/petarjef/output/night/road.svg"><img src="https://raw.githubusercontent.com/petarjef/petarjef/output/day/road.svg" width="100%" align="top" alt="A truck carrying my latest GitHub activity and a cat with a backpack pass by"></picture></p>
 
 Hi, I'm Petar, a 4th year economics student. I study [Applied Statistics and Quantitative Analysis](https://www.ekof.bg.ac.rs/studies/undergraduate/study-programmes/applied-statistics-and-quantitative-analysis/?lang=en) at the Faculty of Economics in Belgrade, and the rest of the time I build tools, games and mods with AI.
 
@@ -18,6 +18,7 @@ So far I own a hotel, a cinema, a chess club and a backpack shop. Not bad for a 
 
 - If your GitHub theme is dark, it's night on the street. If it's light, it's day.
 - The stars next to my name make a normal distribution. During the day it's birds.
+- The truck carries my real GitHub activity from the last 20 weeks. It gets a new load every few hours.
 - The knight on the chess club visits all 30 squares without repeating one, then starts again.
 - The window of the backpack shop shows the real recipe from the mod.
 - The whole picture comes from [one Python script](town/build.py).
