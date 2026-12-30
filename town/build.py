@@ -7,14 +7,21 @@ twice (day and night) and cut into strips, so each building can be its own link:
     hotel.svg  cinema.svg  chess.svg  backpack.svg   50-162, 80 wide each
     road.svg                                         162-204
 
-Run:  python town/build.py      (no packages needed)
+Run:  python town/build.py                       the sky and the buildings, into town/
+      python town/build.py activity.json out     the road, with that GitHub activity on the truck
+
+The second one runs on GitHub every few hours, see .github/workflows/truck.yml.
 """
 
+import json
 import math
 import random
+import sys
 from pathlib import Path
 
 HERE = Path(__file__).parent
+WEEKS = 20  # how much activity fits on the truck
+LEVELS = ["NONE", "FIRST_QUARTILE", "SECOND_QUARTILE", "THIRD_QUARTILE", "FOURTH_QUARTILE"]
 W, H = 320, 204
 TOP, SKY, GROUND, CUT = -9, 50, 160, 162  # top, end of the sky strip, foot of the houses, start of the road strip
 
@@ -201,8 +208,9 @@ def closed_tour(cols, rows):
 
 
 class Street:
-    def __init__(self, night):
+    def __init__(self, night, weeks=()):
         self.night = night
+        self.weeks = weeks
         self.base = Layer()
         self.moving = {k: [] for k in ("sky", "hotel", "cinema", "chess", "backpack", "road")}
         self.css = {k: [] for k in self.moving}
@@ -715,27 +723,6 @@ class Street:
 
     def traffic(self):
         c, ink = self.c, "#10131c"
-        # a truck delivering commits
-        t, x, y = Layer(), 120, 176
-        t.rect(x, y, 48, 15, "#30363d"), t.rect(x + 1, y + 1, 46, 13, "#0d1117")
-        greens, rnd = ["#161b22", "#0e4429", "#006d32", "#26a641", "#39d353"], random.Random(4)
-        for i in range(11):
-            for j in range(3):
-                t.rect(x + 2 + i * 4, y + 2 + j * 4, 3, 3, rnd.choices(greens, (2, 2, 3, 3, 3))[0])
-        t.rect(x, y + 15, 66, 2, "#23262f")
-        red, deep = c("#e0483a"), c("#a92f27")
-        t.rect(x + 50, y + 3, 11, 12, red), t.rect(x + 61, y + 8, 5, 7, red), t.rect(x + 50, y + 12, 16, 3, deep)
-        t.rect(x + 54, y + 5, 7, 5, self.pick("#cfe6ef", "#ffe6ad")), t.rect(x + 52, y + 5, 1, 7, deep)
-        t.rect(x + 65, y + 10, 1, 2, "#fff2b0"), t.rect(x, y + 12, 1, 2, "#ff5a4a")
-        for wx in (x + 5, x + 13, x + 54):
-            t.sprite(wx, y + 14, [".kkkk.", "kkkkkk", "kkggkk", "kkggkk", "kkkkkk", ".kkkk."], {"k": ink, "g": "#8f95a3"})
-        if self.night:
-            road = c("#4a4e5c")
-            for i in range(30):
-                for j in range(-(i // 7), i // 6 + 2):
-                    t.dot(x + 66 + i, y + 11 + j + i // 8, mix(road, "#ffe6ad", .42 if i < 10 else .26 if i < 20 else .13))
-        self.move("road", t, "truck", "@keyframes truck{from{transform:translateX(-230px)}to{transform:translateX(230px)}}"
-                  ".truck{animation:truck 21s steps(460) infinite}")
         # a cat with a backpack going the other way
         for k, legs in enumerate(STEPS):
             cat = Layer()
@@ -748,20 +735,46 @@ class Street:
                                 ".walk{animation:walk 48s steps(340) infinite}")
         cats = "".join(self.moving["road"][-2:])
         self.moving["road"][-2:] = [f'<g class="walk">{cats}</g>']
+        # a truck with the last weeks of GitHub activity, in GitHub's own colours
+        t, x, y = Layer(), 110, 169
+        side, edge = self.pick(("#ffffff", "#8b949e"), ("#0d1117", "#30363d"))
+        greens = self.pick(["#ebedf0", "#9be9a8", "#40c463", "#30a14e", "#216e39"],
+                           ["#1b222b", "#0e4429", "#006d32", "#26a641", "#39d353"])
+        w = WEEKS * 3 + 3
+        t.rect(x, y, w, 24, edge), t.rect(x + 1, y + 1, w - 2, 22, side)
+        for i, week in enumerate(self.weeks[-WEEKS:]):
+            for day in week["contributionDays"]:
+                t.rect(x + 2 + i * 3, y + 2 + day["weekday"] * 3, 2, 2, greens[LEVELS.index(day["contributionLevel"])])
+        t.rect(x, y + 24, w + 20, 2, "#23262f")
+        red, deep, cab = c("#e0483a"), c("#a92f27"), x + w + 2
+        t.rect(cab, y + 7, 12, 17, red), t.rect(cab + 12, y + 14, 6, 10, red), t.rect(cab, y + 20, 18, 4, deep)
+        t.rect(cab + 5, y + 9, 7, 6, self.pick("#cfe6ef", "#ffe6ad")), t.rect(cab + 3, y + 9, 1, 11, deep)
+        t.rect(cab + 17, y + 17, 1, 3, "#fff2b0"), t.rect(x, y + 20, 1, 3, "#ff5a4a")
+        for wx in (x + 5, x + 13, x + w - 9, cab + 9):
+            t.sprite(wx, y + 23, [".kkkk.", "kkkkkk", "kkggkk", "kkggkk", "kkkkkk", ".kkkk."], {"k": ink, "g": "#8f95a3"})
+        if self.night:
+            road = c("#4a4e5c")
+            for i in range(30):
+                for j in range(-(i // 7), i // 6 + 2):
+                    t.dot(cab + 18 + i, y + 18 + j + i // 8, mix(road, "#ffe6ad", .42 if i < 10 else .26 if i < 20 else .13))
+        self.move("road", t, "truck", "@keyframes truck{from{transform:translateX(-225px)}to{transform:translateX(215px)}}"
+                  ".truck{animation:truck 22s steps(440) infinite}")
+
 
     # -- output
 
-    def save(self, folder):
+    def save(self, folder, names):
         strips = {
             "sky": (0, TOP, W, SKY - TOP, "PETARJEF, AI developer and statistician"),
             "hotel": (0, SKY, 80, CUT - SKY, "Python Hotel"),
             "cinema": (80, SKY, 80, CUT - SKY, "Movie Recommendation"),
             "chess": (160, SKY, 80, CUT - SKY, "White Knight"),
             "backpack": (240, SKY, 80, CUT - SKY, "Backpack Mod"),
-            "road": (0, CUT, W, H - CUT, "A truck full of commits and a cat with a backpack"),
+            "road": (0, CUT, W, H - CUT, "A truck carrying my latest GitHub activity and a cat with a backpack"),
         }
-        folder.mkdir(exist_ok=True)
-        for name, (x, y, w, h, title) in strips.items():
+        folder.mkdir(parents=True, exist_ok=True)
+        for name in names:
+            x, y, w, h, title = strips[name]
             css = "".join(self.css[name]) + "@media(prefers-reduced-motion:reduce){*{animation:none!important}}"
             (folder / f"{name}.svg").write_text(
                 f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{x} {y} {w} {h}" width="{w * 4}" height="{h * 4}" '
@@ -770,6 +783,13 @@ class Street:
 
 
 if __name__ == "__main__":
-    for name, night in (("day", False), ("night", True)):
-        Street(night).save(HERE / name)
-        print(name, {f.stem: f"{f.stat().st_size // 1024} KB" for f in sorted((HERE / name).glob("*.svg"))})
+    out, names, weeks = HERE, ["sky", "hotel", "cinema", "chess", "backpack"], []
+    if len(sys.argv) == 3:
+        out, names = Path(sys.argv[2]), ["road"]
+        user = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))["data"]["user"]
+        weeks = user["contributionsCollection"]["contributionCalendar"]["weeks"]
+        days = [d for week in weeks[-WEEKS:] for d in week["contributionDays"]]
+        print(f"{sum(d['contributionCount'] for d in days)} contributions in {len(days)} days")
+    for theme, night in (("day", False), ("night", True)):
+        Street(night, weeks).save(out / theme, names)
+        print(theme, {n: f"{(out / theme / f'{n}.svg').stat().st_size // 1024} KB" for n in names})

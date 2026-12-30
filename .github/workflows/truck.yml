@@ -1,0 +1,52 @@
+name: Load the truck
+
+# Puts the latest GitHub activity on the truck in the profile picture.
+# The result goes to the "output" branch, so main stays free of automatic commits.
+
+on:
+  schedule:
+    - cron: "23 */4 * * *"
+  push:
+    branches: [main]
+    paths: [town/build.py, .github/workflows/truck.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: truck
+
+jobs:
+  load:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Read the activity
+        run: |
+          gh api graphql -f login="$GITHUB_REPOSITORY_OWNER" -f query='
+            query($login: String!) {
+              user(login: $login) {
+                contributionsCollection {
+                  contributionCalendar {
+                    weeks { contributionDays { weekday contributionCount contributionLevel } }
+                  }
+                }
+              }
+            }' > activity.json
+
+      - name: Draw the road
+        run: python3 town/build.py activity.json out
+
+      - name: Publish
+        run: |
+          cd out
+          git init -q -b output
+          git add .
+          git -c user.name="github-actions[bot]" \
+              -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+              commit -q -m "Load the truck"
+          git push -q --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}" output
