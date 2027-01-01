@@ -23,6 +23,7 @@ HERE = Path(__file__).parent
 WEEKS = 26  # how much activity fits on the truck
 LEVELS = ["NONE", "FIRST_QUARTILE", "SECOND_QUARTILE", "THIRD_QUARTILE", "FOURTH_QUARTILE"]
 W, H = 320, 204
+CORNER = 256  # the sky right of this is its own picture, with its own link
 TOP, SKY, GROUND, CUT = -9, 50, 160, 162  # top, end of the sky strip, foot of the houses, start of the road strip
 
 # ---------------------------------------------------------------- fonts
@@ -50,6 +51,25 @@ FONT5 = {
     "M": "10001 11011 10101 10101 10001 10001 10001", "N": "10001 11001 10101 10011 10001 10001 10001",
     "P": "11110 10001 10001 11110 10000 10000 10000", "R": "11110 10001 10001 11110 10100 10010 10001",
     "T": "11111 00100 00100 00100 00100 00100 00100",
+}
+
+# the logo of 13 Days
+DAYS = {
+    "D": "111110 111111" + " 110011" * 8 + " 111111 111110", "A": "011110 111111" + " 110011" * 3 + " 111111" * 2 + " 110011" * 5,
+    "Y": "110011 " * 4 + "111111 011110" + " 001100" * 6,
+    "S": "011111 111111" + " 110000" * 3 + " 111110 011111" + " 000011" * 3 + " 111111 111110",
+}
+DATES = {
+    "0": "011110 111111 110011 110011 110011 110011 110011 110011 111111 011110",
+    "1": "001100 011100 111100 001100 001100 001100 001100 001100 111111 111111",
+    "2": "111110 111111 000011 000011 011111 111110 110000 110000 111111 111111",
+    "3": "111110 111111 000011 000011 011110 011111 000011 000011 111111 111110",
+    "4": "110011 110011 110011 110011 111111 111111 000011 000011 000011 000011",
+    "5": "111111 111111 110000 110000 111110 111111 000011 000011 111111 111110",
+    "6": "011111 111111 110000 110000 111110 111111 110011 110011 111111 011110",
+    "7": "111111 111111 000011 000011 000110 000110 001100 001100 001100 001100",
+    "8": "011110 111111 110011 110011 011110 111111 110011 110011 111111 011110",
+    "9": "011110 111111 110011 110011 111111 011111 000011 000011 111111 111110",
 }
 
 # ---------------------------------------------------------------- pixels
@@ -213,11 +233,11 @@ class Street:
         self.night = night
         self.weeks = weeks
         self.base = Layer()
-        self.moving = {k: [] for k in ("sky", "hotel", "cinema", "chess", "backpack", "road")}
+        self.moving = {k: [] for k in ("sky", "days", "hotel", "cinema", "chess", "backpack", "road")}
         self.css = {k: [] for k in self.moving}
         self.rnd = random.Random(7)
         for draw in (self.sky, self.bell_curve, self.far_houses, self.pavement, self.lamps, self.hotel, self.cinema, self.chess,
-                     self.backpack, self.light, self.title, self.traffic):
+                     self.backpack, self.light, self.title, self.days, self.traffic):
             draw()
 
     def c(self, color):
@@ -260,7 +280,10 @@ class Street:
         if self.night:
             for x, y, w, h in ((184, 68, 4, 3), (187, 66, 3, 3), (214, 78, 3, 3), (188, 84, 4, 2)):
                 b.rect(x, y, w, h, spot)
-            twinkle = Layer(), Layer()
+            def hidden(x, y):
+                return x > 255 and y < 29
+
+            twinkle = {"sky": (Layer(), Layer()), "days": (Layer(), Layer())}
             for _ in range(110):
                 x, y = self.rnd.randrange(W), int(self.rnd.random() ** 1.3 * (112 - TOP)) + TOP
                 if 60 < x < 260 and TOP + 3 < y < 48 or x < 72 and y < 37 or math.hypot(x - cx, y - cy) < r + 3:
@@ -270,28 +293,67 @@ class Street:
                     star = Layer()
                     star.sprite(x - 1, y - 1, [".a.", "aba", ".a."], {"a": "#8fa9cf", "b": "#ffffff"})
                     if TOP + 1 < y:
-                        twinkle[self.rnd.randrange(2)].paste(star)
+                        k = self.rnd.randrange(2)
+                        if not hidden(x, y):
+                            twinkle["days" if x >= CORNER else "sky"][k].paste(star)
                 else:
-                    b.dot(x, y, self.rnd.choice(["#ffffff", "#c8d6ee", "#8fa9cf", "#f3dfa6"]))
-            self.move("sky", twinkle[0], "tw", "@keyframes tw{50%{opacity:.25}}.tw{animation:tw 4s steps(3) infinite}")
-            self.move("sky", twinkle[1], "tw", style="animation-delay:-2s")
+                    col = self.rnd.choice(["#ffffff", "#c8d6ee", "#8fa9cf", "#f3dfa6"])
+                    if not hidden(x, y):
+                        b.dot(x, y, col)
+            for strip, halves in twinkle.items():
+                self.move(strip, halves[0], "tw", "@keyframes tw{50%{opacity:.25}}.tw{animation:tw 4s steps(3) infinite}")
+                self.move(strip, halves[1], "tw", style="animation-delay:-2s")
+            # a shooting star over the cinema
             comet = Layer()
             for i in range(14):
-                comet.dot(250 + i * 2, 22 - i, mix("#ffffff", "#121a33", i / 15))
-                comet.dot(251 + i * 2, 22 - i, mix("#ffffff", "#121a33", i / 15))
-            # 21 beats of 4 x 2 px, so it stays on the pixel grid; the fade keeps the same beat
-            self.move("sky", comet, "comet", "@keyframes comet{0%{transform:translate(54px,-27px)}"
-                      "7%,100%{transform:translate(-30px,15px)}}@keyframes trail{0%,7%,100%{opacity:0}1%,5%{opacity:1}}"
-                      ".comet{opacity:0;animation:comet 13s steps(21) infinite,trail 13s steps(3) infinite}")
+                comet.rect(132 + i * 2, 64 - i, 2, 1, mix("#ffffff", "#1f2f50", i / 15))
+            # 12 beats of 4 x 2 px, so it stays on the pixel grid; the fade keeps the same beat
+            self.move("cinema", comet, "comet", "@keyframes comet{0%{transform:none}4%,100%{transform:translate(-48px,24px)}}"
+                      "@keyframes trail{0%,4%,100%{opacity:0}1%,3%{opacity:1}}"
+                      ".comet{opacity:0;animation:comet 13s steps(12) infinite,trail 13s steps(3) infinite}")
         else:
-            for i, (x, y, w, s) in enumerate(((252, 0, 40, 75), (272, 29, 24, 50))):
+            for strip, x, y, w, s in (("cinema", 84, 53, 38, 75), ("backpack", 244, 52, 24, 50)):
                 cloud = Layer()
                 cloud.rect(x, y + 5, w, 5, "#ffffff")
                 cloud.rect(x + 5, y + 2, w - 14, 3, "#ffffff")
                 cloud.rect(x + w // 4, y, w // 3, 2, "#ffffff")
                 cloud.rect(x + 3, y + 9, w - 3, 2, "#dcebfb")
-                self.move("sky", cloud, "cloud", "@keyframes cloud{50%{transform:translateX(16px)}}"
-                          ".cloud{animation:cloud 60s steps(16) infinite}" if i == 0 else "", f"animation-duration:{s}s")
+                self.move(strip, cloud, "cloud", "@keyframes cloud{50%{transform:translateX(16px)}}"
+                          f".cloud{{animation:cloud {s}s steps(16) infinite}}")
+
+    def days(self):
+        """The logo of 13 Days. Like on its loading screen, the calendar counts up to the 13th."""
+        b, ink, paper = self.base, "#1e2038", "#ece6d8"
+        x, y = 259, -5
+        b.rect(x + 1, y + 2, 23, 28, ink), b.rect(x, y + 3, 25, 26, ink)
+        b.rect(x + 1, y + 3, 23, 1, "#a99ab6"), b.rect(x + 1, y + 4, 23, 6, "#8f7f9f"), b.rect(x + 1, y + 10, 23, 1, "#6f6180")
+        b.text(x + 6, y + 5, "MAY", "#f7f3e8")
+        b.rect(x + 1, y + 11, 23, 15, paper), b.rect(x + 1, y + 27, 23, 2, "#a9a3a8")
+        for i in range(3):
+            b.rect(x + 23 - i, y + 23 + i, 1 + i, 1, "#a9a3a8")
+        for cx in (x + 3, x + 19):
+            b.rect(cx, y, 3, 5, ink), b.rect(cx + 1, y + 1, 1, 3, "#b9b4b8")
+
+        def date(layer, n):
+            layer.text(x + 1 + (24 - text_width(str(n), DATES)) // 2, y + 13, str(n), ink, DATES)
+
+        date(b, 13)
+        for n in range(1, 13):
+            page = Layer()
+            page.rect(x + 5, y + 13, 15, 10, paper)
+            date(page, n)
+            self.move("days", page, "page", "@keyframes page{0%{opacity:1}1.25%,100%{opacity:0}}"
+                      ".page{opacity:0;animation:page 16s steps(1) infinite}" if n == 1 else "",
+                      f"animation-delay:{(n - 1) / 5 - 16 if n > 1 else 0:g}s")
+        word = Layer()
+        word.text(x + 28, y + 12, "DAYS", paper, DAYS)
+        for px, py in word.px:
+            if py == y + 12 or py == y + 23:
+                word.px[px, py] = "#f7f3e8" if py == y + 12 else "#b9b4b8"
+        word.outline(ink)
+        for px, py in list(word.px):
+            word.px.setdefault((px, py + 1), ink)
+        b.paste(word)
 
     def bell_curve(self):
         """A normal distribution: a constellation at night, a flock of birds by day."""
@@ -771,7 +833,8 @@ class Street:
 
     def save(self, folder, names):
         strips = {
-            "sky": (0, TOP, W, SKY - TOP, "PETARJEF, AI developer and statistician"),
+            "sky": (0, TOP, CORNER, SKY - TOP, "PETARJEF, AI developer and statistician"),
+            "days": (CORNER, TOP, W - CORNER, SKY - TOP, "13 Days"),
             "hotel": (0, SKY, 80, CUT - SKY, "Python Hotel"),
             "cinema": (80, SKY, 80, CUT - SKY, "Movie Recommendation"),
             "chess": (160, SKY, 80, CUT - SKY, "White Knight"),
@@ -789,7 +852,7 @@ class Street:
 
 
 if __name__ == "__main__":
-    out, names, weeks = HERE, ["sky", "hotel", "cinema", "chess", "backpack"], []
+    out, names, weeks = HERE, ["sky", "days", "hotel", "cinema", "chess", "backpack"], []
     if len(sys.argv) == 3:
         out, names = Path(sys.argv[2]), ["road"]
         user = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))["data"]["user"]
