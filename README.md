@@ -13,6 +13,7 @@ So far I own a hotel, a cinema, a chess club and a backpack shop. Not bad for a 
 - [Movie Recommendation](https://petarjef.github.io/movie-recommendation/) finds movies similar to one you like. It knows 9,890 of them, and it can use your Letterboxd ratings too. ([code](https://github.com/petarjef/movie-recommendation))
 - [White Knight](https://petarjef.github.io/white-knight/) reviews your Chess.com and Lichess games for free, using Stockfish. It runs in the browser, and there are apps for Windows and Android. ([code](https://github.com/petarjef/white-knight))
 - [Backpack Mod](https://github.com/petarjef/backpackmod) adds a backpack to Minecraft. It has 36 slots and you can see it on your back when you wear it. ([download](https://github.com/petarjef/backpackmod/releases/latest))
+- [13 Days](https://petarjef.github.io/13-days/) is a pixel art platformer with 13 levels, one for each day. You can play it in the browser, on a computer or a phone. ([code](https://github.com/petarjef/13-days))
 
 <details>
 <summary>Small things hidden in the picture</summary>
