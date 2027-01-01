@@ -23,7 +23,8 @@ HERE = Path(__file__).parent
 WEEKS = 26  # how much activity fits on the truck
 LEVELS = ["NONE", "FIRST_QUARTILE", "SECOND_QUARTILE", "THIRD_QUARTILE", "FOURTH_QUARTILE"]
 W, H = 320, 204
-CORNER = 256  # the sky right of this is its own picture, with its own link
+CORNER = 280  # the sky right of this is its own picture, with its own link
+# A picture that changes its shape needs a new file name: browsers keep the old one for a while and the row falls apart.
 TOP, SKY, GROUND, CUT = -9, 50, 160, 162  # top, end of the sky strip, foot of the houses, start of the road strip
 
 # ---------------------------------------------------------------- fonts
@@ -37,7 +38,7 @@ FONT3 = {
     "O": "111 101 101 101 111", "P": "110 101 110 100 100", "R": "110 101 110 101 101",
     "S": "011 100 010 001 110", "T": "111 010 010 010 010", "U": "101 101 101 101 111",
     "V": "10001 10001 01010 01010 00100", "W": "10101 10101 10101 10101 01010", "Y": "101 101 010 010 010",
-    "0": "111 101 101 101 111", "7": "111 001 010 010 010", "8": "111 101 111 101 111", "9": "111 101 111 001 111",
+    "0": "111 101 101 101 111", "1": "010 110 010 010 111", "3": "111 001 011 001 111", "7": "111 001 010 010 010", "8": "111 101 111 101 111", "9": "111 101 111 001 111",
     ",": "0 0 0 1 1", ".": "0 0 0 0 1", " ": "00 00 00 00 00",
 }
 FONT5 = {
@@ -51,25 +52,6 @@ FONT5 = {
     "M": "10001 11011 10101 10101 10001 10001 10001", "N": "10001 11001 10101 10011 10001 10001 10001",
     "P": "11110 10001 10001 11110 10000 10000 10000", "R": "11110 10001 10001 11110 10100 10010 10001",
     "T": "11111 00100 00100 00100 00100 00100 00100",
-}
-
-# the logo of 13 Days
-DAYS = {
-    "D": "111110 111111" + " 110011" * 8 + " 111111 111110", "A": "011110 111111" + " 110011" * 3 + " 111111" * 2 + " 110011" * 5,
-    "Y": "110011 " * 4 + "111111 011110" + " 001100" * 6,
-    "S": "011111 111111" + " 110000" * 3 + " 111110 011111" + " 000011" * 3 + " 111111 111110",
-}
-DATES = {
-    "0": "011110 111111 110011 110011 110011 110011 110011 110011 111111 011110",
-    "1": "001100 011100 111100 001100 001100 001100 001100 001100 111111 111111",
-    "2": "111110 111111 000011 000011 011111 111110 110000 110000 111111 111111",
-    "3": "111110 111111 000011 000011 011110 011111 000011 000011 111111 111110",
-    "4": "110011 110011 110011 110011 111111 111111 000011 000011 000011 000011",
-    "5": "111111 111111 110000 110000 111110 111111 000011 000011 111111 111110",
-    "6": "011111 111111 110000 110000 111110 111111 110011 110011 111111 011110",
-    "7": "111111 111111 000011 000011 000110 000110 001100 001100 001100 001100",
-    "8": "011110 111111 110011 110011 011110 111111 110011 110011 111111 011110",
-    "9": "011110 111111 110011 110011 111111 011111 000011 000011 111111 111110",
 }
 
 # ---------------------------------------------------------------- pixels
@@ -233,7 +215,7 @@ class Street:
         self.night = night
         self.weeks = weeks
         self.base = Layer()
-        self.moving = {k: [] for k in ("sky", "days", "hotel", "cinema", "chess", "backpack", "road")}
+        self.moving = {k: [] for k in ("title", "corner", "hotel", "cinema", "chess", "backpack", "road")}
         self.css = {k: [] for k in self.moving}
         self.rnd = random.Random(7)
         for draw in (self.sky, self.bell_curve, self.far_houses, self.pavement, self.lamps, self.hotel, self.cinema, self.chess,
@@ -281,9 +263,9 @@ class Street:
             for x, y, w, h in ((184, 68, 4, 3), (187, 66, 3, 3), (214, 78, 3, 3), (188, 84, 4, 2)):
                 b.rect(x, y, w, h, spot)
             def hidden(x, y):
-                return x > 255 and y < 29
+                return x > 297 and y < 13
 
-            twinkle = {"sky": (Layer(), Layer()), "days": (Layer(), Layer())}
+            twinkle = {"title": (Layer(), Layer()), "corner": (Layer(), Layer())}
             for _ in range(110):
                 x, y = self.rnd.randrange(W), int(self.rnd.random() ** 1.3 * (112 - TOP)) + TOP
                 if 60 < x < 260 and TOP + 3 < y < 48 or x < 72 and y < 37 or math.hypot(x - cx, y - cy) < r + 3:
@@ -291,11 +273,12 @@ class Street:
                 big = self.rnd.random() < 0.12 and y < SKY - 3
                 if big:
                     star = Layer()
+                    x = CORNER + 2 if abs(x - CORNER) < 2 else x  # not across the seam
                     star.sprite(x - 1, y - 1, [".a.", "aba", ".a."], {"a": "#8fa9cf", "b": "#ffffff"})
                     if TOP + 1 < y:
                         k = self.rnd.randrange(2)
                         if not hidden(x, y):
-                            twinkle["days" if x >= CORNER else "sky"][k].paste(star)
+                            twinkle["corner" if x >= CORNER else "title"][k].paste(star)
                 else:
                     col = self.rnd.choice(["#ffffff", "#c8d6ee", "#8fa9cf", "#f3dfa6"])
                     if not hidden(x, y):
@@ -322,38 +305,13 @@ class Street:
                           f".cloud{{animation:cloud {s}s steps(16) infinite}}")
 
     def days(self):
-        """The logo of 13 Days. Like on its loading screen, the calendar counts up to the 13th."""
-        b, ink, paper = self.base, "#1e2038", "#ece6d8"
-        x, y = 259, -5
-        b.rect(x + 1, y + 2, 23, 28, ink), b.rect(x, y + 3, 25, 26, ink)
-        b.rect(x + 1, y + 3, 23, 1, "#a99ab6"), b.rect(x + 1, y + 4, 23, 6, "#8f7f9f"), b.rect(x + 1, y + 10, 23, 1, "#6f6180")
-        b.text(x + 6, y + 5, "MAY", "#f7f3e8")
-        b.rect(x + 1, y + 11, 23, 15, paper), b.rect(x + 1, y + 27, 23, 2, "#a9a3a8")
-        for i in range(3):
-            b.rect(x + 23 - i, y + 23 + i, 1 + i, 1, "#a9a3a8")
-        for cx in (x + 3, x + 19):
-            b.rect(cx, y, 3, 5, ink), b.rect(cx + 1, y + 1, 1, 3, "#b9b4b8")
-
-        def date(layer, n):
-            layer.text(x + 1 + (24 - text_width(str(n), DATES)) // 2, y + 13, str(n), ink, DATES)
-
-        date(b, 13)
-        for n in range(1, 13):
-            page = Layer()
-            page.rect(x + 5, y + 13, 15, 10, paper)
-            date(page, n)
-            self.move("days", page, "page", "@keyframes page{0%{opacity:1}1.25%,100%{opacity:0}}"
-                      ".page{opacity:0;animation:page 16s steps(1) infinite}" if n == 1 else "",
-                      f"animation-delay:{(n - 1) / 5 - 16 if n > 1 else 0:g}s")
-        word = Layer()
-        word.text(x + 28, y + 12, "DAYS", paper, DAYS)
-        for px, py in word.px:
-            if py == y + 12 or py == y + 23:
-                word.px[px, py] = "#f7f3e8" if py == y + 12 else "#b9b4b8"
-        word.outline(ink)
-        for px, py in list(word.px):
-            word.px.setdefault((px, py + 1), ink)
-        b.paste(word)
+        """13 Days: a small calendar in the corner."""
+        b, x, y = self.base, 301, -4
+        ink, top, paper, clip = (mix(c, "#0e1636", self.pick(0, .18)) for c in ("#1e2038", "#8f7f9f", "#ece6d8", "#d9d4d8"))
+        b.rect(x + 1, y + 1, 11, 13, ink), b.rect(x, y + 2, 13, 11, ink)
+        b.rect(x + 1, y + 2, 11, 3, top), b.rect(x + 1, y + 5, 11, 8, paper)
+        b.rect(x + 3, y, 1, 3, clip), b.rect(x + 9, y, 1, 3, clip)
+        b.text(x + 3, y + 6, "13", ink)
 
     def bell_curve(self):
         """A normal distribution: a constellation at night, a flock of birds by day."""
@@ -372,7 +330,7 @@ class Street:
             for i, (x, y) in enumerate(points):
                 flock[i % 2].sprite(x - 2, y - 1, wings[k], {"a": "#1f4a80"})
             for half in (0, 1):
-                self.move("sky", flock[half], f"wing{k}", f"@keyframes wing{k}{{0%,49.9%{{opacity:{1 - k}}}50%,100%{{opacity:{k}}}}}"
+                self.move("title", flock[half], f"wing{k}", f"@keyframes wing{k}{{0%,49.9%{{opacity:{1 - k}}}50%,100%{{opacity:{k}}}}}"
                           f".wing{k}{{opacity:{1 - k};animation:wing{k} 1.2s steps(1) infinite}}" if half == 0 else "",
                           f"animation-delay:-{half * .4}s")
 
@@ -833,8 +791,8 @@ class Street:
 
     def save(self, folder, names):
         strips = {
-            "sky": (0, TOP, CORNER, SKY - TOP, "PETARJEF, AI developer and statistician"),
-            "days": (CORNER, TOP, W - CORNER, SKY - TOP, "13 Days"),
+            "title": (0, TOP, CORNER, SKY - TOP, "PETARJEF, AI developer and statistician"),
+            "corner": (CORNER, TOP, W - CORNER, SKY - TOP, "13 Days"),
             "hotel": (0, SKY, 80, CUT - SKY, "Python Hotel"),
             "cinema": (80, SKY, 80, CUT - SKY, "Movie Recommendation"),
             "chess": (160, SKY, 80, CUT - SKY, "White Knight"),
@@ -852,7 +810,7 @@ class Street:
 
 
 if __name__ == "__main__":
-    out, names, weeks = HERE, ["sky", "days", "hotel", "cinema", "chess", "backpack"], []
+    out, names, weeks = HERE, ["title", "corner", "hotel", "cinema", "chess", "backpack"], []
     if len(sys.argv) == 3:
         out, names = Path(sys.argv[2]), ["road"]
         user = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))["data"]["user"]
